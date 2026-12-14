@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screenshot Summarizer · Shiva Charan Gaddala</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#132e32;font:17px/1.55 system-ui,sans-serif}
+main{width:min(92%,840px);margin:5vh auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+header{padding-bottom:1rem;border-bottom:1px solid #bbcac4;font-size:.92rem;font-weight:600}
+a{color:#006451;text-underline-offset:4px}
+h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.045em;margin:2rem 0 1rem}
+p{max-width:65ch;margin:.65rem 0 1.2rem}
+small,h2{font:600 .8rem/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h2{margin:2rem 0 .6rem}
+nav{justify-content:flex-start}
+button{background:white;border:1px solid #96b4aa;border-radius:9px;color:#153e37;padding:.75rem 1rem;font:600 .98rem system-ui;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#006451;color:white}
+button:focus-visible{outline:3px solid #d77c00;outline-offset:3px}
+section{background:#113639;color:#f4fbf8;border-radius:16px;margin:1rem 0;padding:clamp(1.2rem,4vw,2rem)}
+section small{color:#90e6c0}
+h3{margin:.7rem 0 1rem;font-size:1.15rem}
+output{display:block;white-space:pre-wrap;background:#f4f6ed;color:#193331;padding:1rem;border-radius:8px;font-size:1.16rem;font-weight:550}
+section p{margin:1rem 0 0;color:#dae8e4}
+section button{margin-top:1rem}
+footer{font-size:.88rem;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://github.com/shivacharan123">Shiva Charan Gaddala</a><small>Interactive example · Sample data</small></header>
+<h1>Screenshot Summarizer</h1>
+<p>Compare the same sample capture at three stages. The OCR text and summary are illustrative. No image is uploaded.</p>
+<h2>Pipeline stage</h2>
+<nav aria-label="Pipeline stage"><button type="button" aria-pressed="true">Capture</button><button type="button" aria-pressed="false">OCR text</button><button type="button" aria-pressed="false">Summary</button></nav>
+<section aria-live="polite">
+<small id="status"></small>
+<h3></h3>
+<output></output>
+<p></p>
+
+</section>
+<footer><a href="https://github.com/shivacharan123/screenshot-summarizer">Source code and local setup ↗</a><span>Illustrative only · No live model calls</span></footer>
+</main>
+<script>
+const examples = [
+  [
+    "Capture",
+    "Original content",
+    "Release notes · screenshot",
+    "v2.1\nSearch now supports PDF files.\nCSV export moves to Friday.\nOwner: Mira",
+    "The app opens a PNG or JPEG and converts it to grayscale before applying a threshold."
+  ],
+  [
+    "OCR text",
+    "Local extraction",
+    "Tesseract · cleaned text",
+    "Search now supports PDF files. CSV export moves to Friday. Owner: Mira",
+    "The cleanup step drops lines with five or fewer characters. See how the version number disappeared?"
+  ],
+  [
+    "Summary",
+    "Example output",
+    "Groq · summary",
+    "PDF search is available. CSV export has moved to Friday, with Mira listed as the owner.",
+    "Review the raw text alongside the summary. A model can miss details that OCR discarded or infer details the original never stated."
+  ]
+];
+const buttons = document.querySelectorAll('nav button');
+
+function show(index) {
+  buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === index)));
+  const [label, status, source, result, detail] = examples[index];
+  document.querySelector('#status').textContent = status;
+  document.querySelector('h3').textContent = source;
+  document.querySelector('output').textContent = result;
+  document.querySelector('section p').textContent = detail;
+
+}
+buttons.forEach((button, i) => button.addEventListener('click', () => show(i)));
+show(0);
+</script>
+</body>
+</html>

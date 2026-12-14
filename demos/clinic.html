@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic Assistant · Shiva Charan Gaddala</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:#132e32;font:17px/1.55 system-ui,sans-serif}
+main{width:min(92%,840px);margin:5vh auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+header{padding-bottom:1rem;border-bottom:1px solid #bbcac4;font-size:.92rem;font-weight:600}
+a{color:#006451;text-underline-offset:4px}
+h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;letter-spacing:-.045em;margin:2rem 0 1rem}
+p{max-width:65ch;margin:.65rem 0 1.2rem}
+small,h2{font:600 .8rem/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h2{margin:2rem 0 .6rem}
+nav{justify-content:flex-start}
+button{background:white;border:1px solid #96b4aa;border-radius:9px;color:#153e37;padding:.75rem 1rem;font:600 .98rem system-ui;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#006451;color:white}
+button:focus-visible{outline:3px solid #d77c00;outline-offset:3px}
+section{background:#113639;color:#f4fbf8;border-radius:16px;margin:1rem 0;padding:clamp(1.2rem,4vw,2rem)}
+section small{color:#90e6c0}
+h3{margin:.7rem 0 1rem;font-size:1.15rem}
+output{display:block;white-space:pre-wrap;background:#f4f6ed;color:#193331;padding:1rem;border-radius:8px;font-size:1.16rem;font-weight:550}
+section p{margin:1rem 0 0;color:#dae8e4}
+section button{margin-top:1rem}
+footer{font-size:.88rem;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://github.com/shivacharan123">Shiva Charan Gaddala</a><small>Interactive example · Sample data</small></header>
+<h1>Clinic Assistant</h1>
+<p>Explore a fictional appointment schedule. Choose a time to see how a booking changes availability. No patient information is collected.</p>
+<h2>Time slot</h2>
+<nav aria-label="Time slot"><button type="button" aria-pressed="true">09:00</button><button type="button" aria-pressed="false">10:00</button><button type="button" aria-pressed="false">11:00</button></nav>
+<section aria-live="polite">
+<small id="status"></small>
+<h3></h3>
+<output></output>
+<p></p>
+<button id="book" type="button">Reserve sample slot</button>
+</section>
+<footer><a href="https://github.com/shivacharan123/Doctor_appointment_chatbot">Source code and local setup ↗</a><span>Simulation only · No real bookings</span></footer>
+</main>
+<script>
+const examples = [
+  [
+    "09:00",
+    "Available",
+    "Demo clinic · Tuesday",
+    "09:00 is open",
+    "In the local app, the React client gets future slots from FastAPI. Selecting one starts the booking flow."
+  ],
+  [
+    "10:00",
+    "Already booked",
+    "Demo clinic · Tuesday",
+    "10:00 is taken",
+    "The slot list excludes booked times. A stale booking request can still reach the server, which returns a conflict if booking fails."
+  ],
+  [
+    "11:00",
+    "Available",
+    "Demo clinic · Tuesday",
+    "11:00 is open",
+    "Try reserving the sample slot. Only the state of this page changes."
+  ]
+];
+const buttons = document.querySelectorAll('nav button');
+const booked = new Set([1]);
+const book = document.querySelector('#book');
+function show(index) {
+  buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === index)));
+  const [label, status, source, result, detail] = examples[index];
+  document.querySelector('#status').textContent = status;
+  document.querySelector('h3').textContent = source;
+  document.querySelector('output').textContent = result;
+  document.querySelector('section p').textContent = detail;
+  book.hidden = index === 1;
+  book.textContent = booked.has(index) ? 'Reset sample slot' : 'Reserve sample slot';
+  if (booked.has(index) && index !== 1) {
+    document.querySelector('#status').textContent = 'Reserved in this demo';
+    document.querySelector('output').textContent = label + ' is now taken';
+    document.querySelector('section p').textContent = 'Choose another slot, or reset this one to make it available again.';
+  }
+  book.onclick = () => {
+    if (booked.has(index)) booked.delete(index);
+    else booked.add(index);
+    show(index);
+  };
+}
+buttons.forEach((button, i) => button.addEventListener('click', () => show(i)));
+show(0);
+</script>
+</body>
+</html>
